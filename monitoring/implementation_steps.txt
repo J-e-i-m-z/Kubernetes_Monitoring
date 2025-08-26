@@ -1,0 +1,79 @@
+PROMETHEUS
+
+Prometheus server
+Node-Exporter    -  Exporters
+Recording rules
+Alerting rules
+Alert manager
+
+MONITORING PROJECT 
+STEPS
+
+1. Install helm (using script from docs)
+
+2. Create monitoring namespace
+
+3. Configure prometheus rbac permissions
+
+4. Install prometheus using helm:
+   - helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   - helm repo update
+
+5. Values.yaml
+   - alert manager
+   - node exporter
+   - kubestate metrics
+   - prometheus operator (server)
+   - ingress ( DIDN'T WORK )
+
+6. Setting up nginx ingress controller
+   - minikube addons enable ingress ( Enable ingress addon - this installs Nginx Ingress Controller )
+   - minikube addons list ( Verify ingress addon is enabled )
+   - kubectl get pods -n ingress-nginx ( Verify that the NGINX Ingress controller is running )
+   - kubectl get svc -n ingress-nginx ( Check services in ingress-nginx namespace )
+   - kubectl get ingressclass ( Check ingress classes )
+
+8. Define prometheus ingress resource
+   - vim prometheus-ingress.yaml
+   - kubectl apply -f prometheus-ingress.yaml
+   - kubectl get ingress -n monitoring
+
+7. Update hosts file to access Prometheus ( FOR TESTING )
+   - minikube ip
+   - sudo vim /etc/hosts
+   - 192.168.49.2    prometheus.minikube.local
+
+8. Install prometheus stack
+   - helm install prometheus prometheus-community/kube-prometheus-stack \
+       --namespace monitoring \
+       --values values.yaml \
+       --version 45.27.2
+
+9. After editing the values.yaml file
+   - helm upgrade prometheus prometheus-community/kube-prometheus-stack \
+       --namespace monitoring \
+       --values values.yaml
+
+
+10. Check pods
+    - kubectl get pods -n monitoring
+
+11. Add /etc/hosts on host machine ( not VM )
+    - vim /etc/hosts
+    - 192.168.56.33   prometheus.minikube.local
+
+12. Vagrant - Forward port 80 since minikube ingress runs inside Minikube at 192.168.49.2:80
+    - config.vm.network "forwarded_port", guest: 80, host: 80, auto_correct: true
+
+13. TESTING WITHOUT INGRESS
+    - kubectl port-forward -n monitoring svc/prometheus-kube-prometheus-prometheus 9090:9090 --address 0.0.0.0
+    - The --address 0.0.0.0 tells it to listen on all interfaces, not just 127.0.0.1.
+
+
+
+
+
+
+
+
+
